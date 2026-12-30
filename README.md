@@ -103,6 +103,15 @@ Visit `http://127.0.0.1:8000` in your browser!
 
 ---
 
+## ☁️ Deploy the Live Django Backend (Optional — Free on Render)
+
+This repo already includes **`Procfile`**, **`build.sh`**, **`render.yaml`**, and a clean **`requirements.txt`** for deploying the real Python/Django backend:
+1. Push this repo to GitHub.
+2. Go to [render.com](https://render.com) → **New → Blueprint** → select `aneripatel-08/Booknest`.
+3. Render automatically installs dependencies, runs migrations + `seed_data`, and launches BookNest with a live HTTPS URL!
+
+---
+
 ## 🔒 Security Note
 
 Never commit your `.env` file, real Razorpay keys, database passwords, or email app passwords. This repository uses `.env.example` and environment variables across `bookswap/settings.py`.

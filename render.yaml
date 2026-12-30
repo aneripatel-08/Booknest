@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: booknest
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn bookswap.wsgi:application"
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: USE_SQLITE
+        value: "True"
+      - key: PYTHON_VERSION
+        value: "3.11.9"
