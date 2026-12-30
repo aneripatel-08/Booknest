@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}My Profile - BookNest{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 60px 20px;">
+    <div style="max-width: 650px; margin: 0 auto; background: #FFFFFF; border-radius: 18px; padding: 40px; box-shadow: var(--shadow-card);">
+        <h2 style="margin-bottom: 24px;">My Profile</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 30px;">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(217, 119, 6, 0.1); display: flex; align-items: center; justify-content: center; color: var(--primary-color);">
+                    {% if user.profile_picture %}
+                        <img src="{{ user.profile_picture.url }}" alt="Profile" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    {% else %}
+                        <i data-lucide="user" style="width: 40px; height: 40px;"></i>
+                    {% endif %}
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 2px;">{{ user.get_full_name|default:user.username }}</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px;">Member since {{ user.date_joined|date:"M Y" }}</p>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">First Name</label>
+                    <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" value="{{ user.email }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="text" name="phone_number" class="form-control" value="{{ user.phone_number|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Delivery Address</label>
+                <textarea name="address" class="form-control" rows="3">{{ user.address|default:'' }}</textarea>
+            </div>
+
+            <button type="submit" class="btn-primary" style="padding: 12px 28px;">
+                Save Profile Changes
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

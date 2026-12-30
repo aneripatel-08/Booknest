@@ -1,0 +1,61 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block page_title %}Analytics & Performance Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Overview Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon"><i data-lucide="trending-up"></i></div>
+        <div>
+            <div class="stat-value">₹{{ total_revenue }}</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i data-lucide="user-check"></i></div>
+        <div>
+            <div class="stat-value">{{ active_users_count }}</div>
+            <div class="stat-label">Active Users</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i data-lucide="user-x"></i></div>
+        <div>
+            <div class="stat-value">{{ banned_users_count }}</div>
+            <div class="stat-label">Banned Users</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 30px;">
+    
+    <!-- Popular Books Bar Chart -->
+    <div class="admin-card">
+        <h3>Popular Books (Most Bought / Rented)</h3>
+        <p style="color: #6B7280; font-size: 13px; margin-bottom: 16px;">Based on total order counts</p>
+        <canvas id="popularBooksChart" height="140"></canvas>
+    </div>
+
+    <!-- Category Distribution Chart -->
+    <div class="admin-card">
+        <h3>Categories Distribution</h3>
+        <p style="color: #6B7280; font-size: 13px; margin-bottom: 16px;">{{ global_category_count }} Categories breakdown</p>
+        <canvas id="categoryChart" height="200"></canvas>
+    </div>
+
+</div>
+
+<script src="{% static 'dashboard/js/admin_charts.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const bookTitles = {{ book_titles_json|safe }};
+        const bookOrders = {{ book_orders_json|safe }};
+        const catNames = {{ cat_names_json|safe }};
+        const catCounts = {{ cat_counts_json|safe }};
+
+        initAnalyticsCharts(bookTitles, bookOrders, catNames, catCounts);
+    });
+</script>
+{% endblock %}

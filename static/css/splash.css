@@ -1,0 +1,382 @@
+/* BookNest Splash Screen - 3D Book Spine & Page Flip, Blur Reveal, Ambient Orbs & Shimmer Progress */
+
+:root {
+    --bg-color: #FAF7F2;
+    --primary-color: #D97706;
+    --primary-hover: #B45309;
+    --secondary-color: #6B4F3A;
+    --accent-color: #F4B942;
+    --text-primary: #2D2D2D;
+    --text-secondary: #6B7280;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-color);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Floating Ambient Light Orbs */
+.ambient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.orb-orange {
+    width: 340px;
+    height: 340px;
+    background: #D97706;
+    top: -100px;
+    left: -80px;
+    animation: orbFloat1 8s ease-in-out infinite alternate;
+}
+
+.orb-coffee {
+    width: 380px;
+    height: 380px;
+    background: #6B4F3A;
+    bottom: -120px;
+    right: -100px;
+    animation: orbFloat2 10s ease-in-out infinite alternate;
+}
+
+@keyframes orbFloat1 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(60px, 80px) scale(1.15); }
+}
+
+@keyframes orbFloat2 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-70px, -60px) scale(1.2); }
+}
+
+/* Splash Container & Card */
+.splash-container {
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+    padding: 20px;
+    z-index: 1;
+    animation: fadeInContainer 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.splash-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border: 3px solid #2D2D2D;
+    border-radius: 36px;
+    padding: 50px 40px 45px 40px;
+    box-shadow: 0 25px 50px rgba(107, 79, 58, 0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    perspective: 1000px;
+}
+
+/* Logo Wrapper & Halo Pulse */
+.logo-wrapper {
+    margin-bottom: 26px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 120px;
+}
+
+.halo-pulse {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(217, 119, 6, 0.2);
+    animation: haloPulseAnim 2.2s infinite ease-in-out;
+}
+
+/* Floating Magic Sparkles */
+.magic-sparkle {
+    position: absolute;
+    color: var(--primary-color);
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    filter: drop-shadow(0 0 8px rgba(217, 119, 6, 0.6));
+    animation: sparkleFloat 2.5s ease-in-out infinite;
+}
+
+.magic-sparkle.s1 {
+    top: 5px;
+    left: -10px;
+    width: 22px;
+    height: 22px;
+    animation-delay: 0.2s;
+}
+
+.magic-sparkle.s2 {
+    bottom: 10px;
+    right: -12px;
+    width: 18px;
+    height: 18px;
+    animation-delay: 0.9s;
+}
+
+.magic-sparkle.s3 {
+    top: 15px;
+    right: -5px;
+    width: 20px;
+    height: 20px;
+    animation-delay: 1.5s;
+}
+
+@keyframes sparkleFloat {
+    0%, 100% {
+        opacity: 0;
+        transform: translateY(6px) scale(0.6) rotate(0deg);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(-8px) scale(1.1) rotate(180deg);
+    }
+}
+
+/* 3D Vector Book Card with Spine & Page Flip */
+.book-3d-card {
+    width: 90px;
+    height: 90px;
+    background: linear-gradient(135deg, #FAF7F2 0%, #FFF 100%);
+    border: 2px solid var(--secondary-color);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    transform-style: preserve-3d;
+    box-shadow: 0 15px 30px rgba(107, 79, 58, 0.2), inset 0 0 10px rgba(217, 119, 6, 0.1);
+    animation: bookCardFloat 3s ease-in-out infinite;
+}
+
+.book-spine {
+    position: absolute;
+    left: 8px;
+    top: 10px;
+    bottom: 10px;
+    width: 5px;
+    background: var(--secondary-color);
+    border-radius: 3px;
+}
+
+.book-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-color);
+    transform: translateZ(12px);
+}
+
+.book-cover svg {
+    width: 44px;
+    height: 44px;
+    stroke: var(--primary-color);
+}
+
+/* Flipping 3D Pages */
+.book-page {
+    position: absolute;
+    right: 12px;
+    top: 14px;
+    bottom: 14px;
+    width: 32px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(107, 79, 58, 0.2);
+    border-radius: 2px 6px 6px 2px;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+}
+
+.page-1 {
+    animation: pageFlip 2.2s ease-in-out infinite 0.2s;
+}
+
+.page-2 {
+    animation: pageFlip 2.2s ease-in-out infinite 0.7s;
+}
+
+.page-3 {
+    animation: pageFlip 2.2s ease-in-out infinite 1.2s;
+}
+
+@keyframes pageFlip {
+    0% {
+        transform: rotateY(0deg);
+        opacity: 0.9;
+    }
+    50% {
+        transform: rotateY(-140deg);
+        opacity: 0.4;
+    }
+    100% {
+        transform: rotateY(-180deg);
+        opacity: 0;
+    }
+}
+
+@keyframes bookCardFloat {
+    0%, 100% {
+        transform: translateY(0) rotateY(0deg) rotateX(0deg);
+    }
+    50% {
+        transform: translateY(-8px) rotateY(10deg) rotateX(4deg);
+    }
+}
+
+@keyframes haloPulseAnim {
+    0% { transform: scale(0.85); opacity: 0.6; }
+    50% { transform: scale(1.25); opacity: 0.15; }
+    100% { transform: scale(0.85); opacity: 0.6; }
+}
+
+/* Staggered Blur-to-Clear Title Reveal */
+.brand-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 44px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+}
+
+.letter-group {
+    display: inline-flex;
+}
+
+.letter {
+    display: inline-block;
+    color: var(--secondary-color);
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(22px) scale(0.8);
+    animation: letterEntranceBlur 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: calc(var(--i) * 0.08s);
+}
+
+.letter.accent {
+    color: var(--primary-color);
+}
+
+@keyframes letterEntranceBlur {
+    to {
+        opacity: 1;
+        filter: blur(0px);
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Tagline Entrance */
+.tagline {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--text-secondary);
+    opacity: 0;
+    transform: translateY(10px);
+    animation: taglineEntrance 0.8s ease-out 0.75s forwards;
+    margin-bottom: 28px;
+}
+
+@keyframes taglineEntrance {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Sleek Shimmer Progress Line & Live Ticker */
+.progress-section {
+    width: 100%;
+    max-width: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.progress-bar-track {
+    width: 100%;
+    height: 5px;
+    background: rgba(107, 79, 58, 0.12);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--secondary-color), var(--primary-color), var(--accent-color));
+    border-radius: 10px;
+    box-shadow: 0 0 12px rgba(217, 119, 6, 0.6);
+    position: relative;
+    transition: width 0.05s linear;
+}
+
+.progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+    animation: shimmerGlow 1.2s infinite;
+}
+
+@keyframes shimmerGlow {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.progress-ticker {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--secondary-color);
+    letter-spacing: 0.5px;
+}
+
+/* Container Entrance & Auto Exit */
+@keyframes fadeInContainer {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.fade-out {
+    animation: splashExit 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes splashExit {
+    to {
+        opacity: 0;
+        transform: scale(1.04);
+        filter: blur(4px);
+    }
+}

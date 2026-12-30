@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}BookNest - Don't Just Read Books. Buy, & Rent{% endblock %}
+
+{% block content %}
+
+<!-- Hero Banner Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-grid">
+            <!-- Left Hero Content -->
+            <div class="hero-content">
+                <h1><span>BookNesT :</span>Built from countless untold stories...<span></span></h1>
+                <p class="hero-subhead">A nest isn't just a shelter — it's where things grow.BOOKNEST is that quiet space between pages, where stories are gathered, kept warm, and waited on to take flight in someone's imagination."</p>
+
+                <!-- Search Pill Box -->
+                <form action="{% url 'book_list' %}" method="GET" class="hero-search-box">
+                    <select name="mode" class="search-mode-select">
+                        <option value="">All Modes</option>
+                        <option value="buy">Buy</option>
+                        <option value="rent">Rent</option>
+                    </select>
+                    <input type="text" name="q" class="hero-search-input" placeholder="Search Title, Author, ISBN...">
+                    <button type="submit" class="hero-search-btn">Search</button>
+                </form>
+
+                <!-- Active Feature Action Buttons -->
+                <div class="hero-features">
+                    <a href="{% url 'book_list' %}?mode=buy" class="feature-pill" title="Shop New & Used Books for Buy">
+                        <div class="feature-icon-wrapper">
+                            <i data-lucide="shopping-cart"></i>
+                        </div>
+                        <span class="feature-label">Buy New/Used</span>
+                    </a>
+
+                    <a href="{% url 'book_list' %}?mode=rent" class="feature-pill" title="Browse Books Available for Rent">
+                        <div class="feature-icon-wrapper">
+                            <i data-lucide="calendar"></i>
+                        </div>
+                        <span class="feature-label">Rent & Return</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Hero Graphic -->
+            <div class="hero-banner-image">
+                <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=800&q=80" alt="BookNest Library Stack">
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<!-- Trending Now Section -->
+<section class="container" style="margin-bottom: 80px;">
+    <div class="section-title-row">
+        <h2>Trending Now</h2>
+        <a href="{% url 'book_list' %}" class="view-all-link">View All Books &rarr;</a>
+    </div>
+
+    <div class="book-grid">
+        {% for book in trending_books %}
+            <div class="book-card">
+                <div class="book-card-image-wrap">
+                    <img src="{{ book.image_display }}" alt="{{ book.title }}">
+                    <span class="book-badge {{ book.status_badge_class }}">
+                        {{ book.status_tag }}
+                    </span>
+                </div>
+                <h4 class="book-card-title">{{ book.title }}</h4>
+                <p class="book-card-author">by {{ book.author }}</p>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">
+                    Category: <strong>{{ book.category.name }}</strong>
+                </p>
+
+                <div class="book-card-footer">
+                    <div>
+                        <span class="book-price">₹{{ book.price }}</span>
+                        <div style="font-size: 12px; color: var(--text-secondary);">
+                            Rent: <strong>₹{{ book.rent_price_per_month }}/mo</strong>
+                        </div>
+                    </div>
+                    <a href="{% url 'book_detail' book.pk %}" class="btn-primary" style="padding: 8px 14px; font-size: 13px;">
+                        View Book
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Categories Overview Grid Section -->
+<section class="container" style="margin-bottom: 80px;">
+    <div class="section-title-row">
+        <h2>Browse {{ global_category_count }} Categories</h2>
+        <a href="{% url 'category_list' %}" class="view-all-link">View All Categories &rarr;</a>
+    </div>
+
+    <div class="category-grid">
+        {% for cat in categories %}
+            <a href="{% url 'book_list' %}?category={{ cat.slug }}" class="category-card">
+                <div class="category-icon">
+                    <i data-lucide="book-open"></i>
+                </div>
+                <div class="category-name">{{ cat.name }}</div>
+                <div class="category-count">{{ cat.book_count }} Books</div>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+
+<!-- Summary Stat Cards Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon"><i data-lucide="indian-rupee"></i></div>
+        <div>
+            <div class="stat-value">₹{{ summary.total_sales }}</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon"><i data-lucide="users"></i></div>
+        <div>
+            <div class="stat-value">{{ summary.active_users }}</div>
+            <div class="stat-label">Active Registered Users</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon"><i data-lucide="book-open"></i></div>
+        <div>
+            <div class="stat-value">{{ summary.total_books }}</div>
+            <div class="stat-label">Total Books Seeded</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon"><i data-lucide="calendar"></i></div>
+        <div>
+            <div class="stat-value">{{ summary.active_rentals }}</div>
+            <div class="stat-label">Active Rentals Out</div>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock & Recent Orders -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    
+    <!-- Recent Orders Table -->
+    <div class="admin-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3>Recent Orders</h3>
+            <a href="{% url 'manage_orders' %}" style="font-size: 13px; font-weight: 600;">View All &rarr;</a>
+        </div>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>User</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                    <tr>
+                        <td><a href="{% url 'admin_order_detail' order.id %}">#{{ order.order_number }}</a></td>
+                        <td>{{ order.user.username }}</td>
+                        <td>₹{{ order.total_amount }}</td>
+                        <td><span class="badge-status badge-active">{{ order.payment_status }}</span></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">No orders placed yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Low Stock Inventory Alerts -->
+    <div class="admin-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3>Low Stock Alerts (<=2)</h3>
+            <a href="{% url 'manage_books' %}" style="font-size: 13px; font-weight: 600;">Manage Books &rarr;</a>
+        </div>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Stock</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in low_stock_books %}
+                    <tr>
+                        <td><strong>{{ book.title }}</strong></td>
+                        <td>{{ book.category.name }}</td>
+                        <td><span class="badge-status badge-banned">{{ book.stock_quantity }} Left</span></td>
+                        <td><a href="{% url 'edit_book' book.id %}" class="btn-secondary btn-sm">Edit Stock</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">All books have healthy stock levels.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

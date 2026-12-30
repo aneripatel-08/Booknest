@@ -1,0 +1,48 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block page_title %}Order Details #{{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="admin-card" style="max-width: 800px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--admin-border); padding-bottom: 16px;">
+        <div>
+            <h2>Order #{{ order.order_number }}</h2>
+            <div style="color: #6B7280; font-size: 14px;">Customer: <strong>{{ order.user.username }}</strong> ({{ order.user.email }})</div>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 22px; font-weight: 700; color: var(--admin-primary);">₹{{ order.total_amount }}</div>
+            <span class="badge-status badge-active">{{ order.payment_status }}</span>
+        </div>
+    </div>
+
+    <h4>Delivery Address</h4>
+    <p style="background: #FAF7F2; padding: 14px; border-radius: 10px; margin-bottom: 24px;">{{ order.shipping_address }}</p>
+
+    <h4>Purchased / Rented Items</h4>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Book Title</th>
+                <th>Type</th>
+                <th>Quantity / Duration</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+                <tr>
+                    <td><strong>{{ item.book.title }}</strong></td>
+                    <td>{{ item.item_type }}</td>
+                    <td>
+                        {% if item.item_type == 'RENT' %}
+                            {{ item.rent_duration_months }} Months
+                        {% else %}
+                            Qty: {{ item.quantity }}
+                        {% endif %}
+                    </td>
+                    <td>₹{{ item.price }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

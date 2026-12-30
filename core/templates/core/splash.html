@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to BookNest</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;1,400&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="{% static 'css/splash.css' %}">
+</head>
+<body>
+
+    <!-- Floating Ambient Light Orbs -->
+    <div class="ambient-orb orb-orange"></div>
+    <div class="ambient-orb orb-coffee"></div>
+
+    <div class="splash-container" data-home-url="{% url 'home' %}">
+        <div class="splash-card">
+            
+            <!-- 3D Vector Book Card with Page Flip & Magic Sparkles -->
+            <div class="logo-wrapper">
+                <div class="halo-pulse"></div>
+                
+                <!-- Floating Magic Sparkles -->
+                <i data-lucide="sparkles" class="magic-sparkle s1"></i>
+                <i data-lucide="sparkle" class="magic-sparkle s2"></i>
+                <i data-lucide="sparkles" class="magic-sparkle s3"></i>
+
+                <!-- 3D Book Structure -->
+                <div class="book-3d-card">
+                    <div class="book-spine"></div>
+                    <div class="book-cover">
+                        <i data-lucide="book-open"></i>
+                    </div>
+                    <!-- Flipping 3D Pages -->
+                    <div class="book-page page-1"></div>
+                    <div class="book-page page-2"></div>
+                    <div class="book-page page-3"></div>
+                </div>
+            </div>
+
+            <!-- Staggered Blur-to-Clear Letter Title Reveal -->
+            <h1 class="brand-title">
+                <span class="letter-group">
+                    <span class="letter" style="--i:1;">B</span>
+                    <span class="letter" style="--i:2;">o</span>
+                    <span class="letter" style="--i:3;">o</span>
+                    <span class="letter" style="--i:4;">k</span>
+                </span>
+                <span class="letter-group">
+                    <span class="letter accent" style="--i:5;">N</span>
+                    <span class="letter accent" style="--i:6;">e</span>
+                    <span class="letter accent" style="--i:7;">s</span>
+                    <span class="letter accent" style="--i:8;">t</span>
+                </span>
+            </h1>
+
+            <!-- Tagline -->
+            <p class="tagline">"Every book deserves a second story."</p>
+
+            <!-- Sleek Shimmer Progress Line & Live Ticker -->
+            <div class="progress-section">
+                <div class="progress-bar-track">
+                    <div class="progress-bar-fill"></div>
+                </div>
+                <div class="progress-ticker"><span id="progress-percent">0</span>%</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="{% static 'js/splash.js' %}"></script>
+    <script>
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

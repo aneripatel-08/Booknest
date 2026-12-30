@@ -1,0 +1,155 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block page_title %}Customer Orders Directory{% endblock %}
+
+{% block content %}
+
+<!-- Metrics Analytics Bar -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px;">
+    <a href="{% url 'manage_orders' %}" style="text-decoration: none;">
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; border-left: 5px solid #6B4F3A; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <div style="font-size: 13px; color: #6B7280; font-weight: 500;">Total Orders</div>
+                <div style="font-size: 24px; font-weight: 700; color: #6B4F3A; margin-top: 2px;">{{ total_orders_count }}</div>
+            </div>
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(107, 79, 58, 0.1); color: #6B4F3A; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="shopping-bag" style="width: 20px; height: 20px;"></i>
+            </div>
+        </div>
+    </a>
+    
+    <a href="{% url 'manage_orders' %}?status=PENDING" style="text-decoration: none;">
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; border-left: 5px solid #D97706; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <div style="font-size: 13px; color: #6B7280; font-weight: 500;">Pending</div>
+                <div style="font-size: 24px; font-weight: 700; color: #D97706; margin-top: 2px;">{{ pending_count }}</div>
+            </div>
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(217, 119, 6, 0.1); color: #D97706; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="clock" style="width: 20px; height: 20px;"></i>
+            </div>
+        </div>
+    </a>
+
+    <a href="{% url 'manage_orders' %}?status=DISPATCHED" style="text-decoration: none;">
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; border-left: 5px solid #F59E0B; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <div style="font-size: 13px; color: #6B7280; font-weight: 500;">Dispatched</div>
+                <div style="font-size: 24px; font-weight: 700; color: #F59E0B; margin-top: 2px;">{{ dispatched_count }}</div>
+            </div>
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(245, 158, 11, 0.1); color: #F59E0B; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="package" style="width: 20px; height: 20px;"></i>
+            </div>
+        </div>
+    </a>
+
+    <a href="{% url 'manage_orders' %}?status=SHIPPED" style="text-decoration: none;">
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; border-left: 5px solid #3B82F6; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <div style="font-size: 13px; color: #6B7280; font-weight: 500;">Shipped / In-Transit</div>
+                <div style="font-size: 24px; font-weight: 700; color: #3B82F6; margin-top: 2px;">{{ shipped_count }}</div>
+            </div>
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(59, 130, 246, 0.1); color: #3B82F6; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="truck" style="width: 20px; height: 20px;"></i>
+            </div>
+        </div>
+    </a>
+
+    <a href="{% url 'manage_orders' %}?status=DELIVERED" style="text-decoration: none;">
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; border-left: 5px solid #22C55E; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <div style="font-size: 13px; color: #6B7280; font-weight: 500;">Delivered Orders</div>
+                <div style="font-size: 24px; font-weight: 700; color: #22C55E; margin-top: 2px;">{{ delivered_count }}</div>
+            </div>
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(34, 197, 94, 0.1); color: #22C55E; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="package-check" style="width: 20px; height: 20px;"></i>
+            </div>
+        </div>
+    </a>
+</div>
+
+<!-- Filter Tabs -->
+<div style="display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;">
+    <a href="{% url 'manage_orders' %}" class="btn-secondary btn-sm" style="{% if not status_filter %}background: var(--admin-primary); color: #FFF; border-color: var(--admin-primary);{% endif %}">
+        All Orders ({{ total_orders_count }})
+    </a>
+    <a href="{% url 'manage_orders' %}?status=PENDING" class="btn-secondary btn-sm" style="{% if status_filter == 'PENDING' %}background: var(--admin-primary); color: #FFF; border-color: var(--admin-primary);{% endif %}">
+        Pending ({{ pending_count }})
+    </a>
+    <a href="{% url 'manage_orders' %}?status=DISPATCHED" class="btn-secondary btn-sm" style="{% if status_filter == 'DISPATCHED' %}background: var(--admin-primary); color: #FFF; border-color: var(--admin-primary);{% endif %}">
+        Dispatched ({{ dispatched_count }})
+    </a>
+    <a href="{% url 'manage_orders' %}?status=SHIPPED" class="btn-secondary btn-sm" style="{% if status_filter == 'SHIPPED' %}background: var(--admin-primary); color: #FFF; border-color: var(--admin-primary);{% endif %}">
+        Shipped ({{ shipped_count }})
+    </a>
+    <a href="{% url 'manage_orders' %}?status=DELIVERED" class="btn-secondary btn-sm" style="{% if status_filter == 'DELIVERED' %}background: var(--admin-primary); color: #FFF; border-color: var(--admin-primary);{% endif %}">
+        Delivered ({{ delivered_count }})
+    </a>
+</div>
+
+<!-- All Customer Orders Directory -->
+<div class="admin-card" style="background: #FFFFFF; border-radius: 20px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.04);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h3 style="margin: 0; font-size: 22px; color: #6B4F3A;">Customer Orders Directory</h3>
+            <p style="font-size: 14px; color: #6B7280; margin: 4px 0 0 0;">
+                Click <strong>Track & Dispatch Order →</strong> on any order to view its dedicated timeline tracking page and send real-time notifications.
+            </p>
+        </div>
+        <a href="{% url 'rent_tracking' %}" class="btn-primary" style="padding: 10px 18px; font-size: 14px; border-radius: 10px; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+            <i data-lucide="calendar"></i> Active Rent Tracking &rarr;
+        </a>
+    </div>
+
+    <!-- Orders Cards List -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        {% for o in orders %}
+            <div style="background: #FFFDF9; border: 1.5px solid #E5E7EB; border-radius: 18px; padding: 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+                
+                <!-- Order Left Info -->
+                <div style="flex: 1; min-width: 280px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 6px;">
+                        <span style="font-weight: 700; font-size: 18px; color: #6B4F3A;">Order #{{ o.order_number }}</span>
+                        <span style="font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 600; 
+                            background: {% if o.order_status == 'DELIVERED' %}#DCFCE7{% elif o.order_status == 'SHIPPED' %}#DBEAFE{% elif o.order_status == 'DISPATCHED' %}#FEF3C7{% elif o.order_status == 'CANCELLED' %}#FEE2E2{% else %}#FEF3C7{% endif %}; 
+                            color: {% if o.order_status == 'DELIVERED' %}#15803D{% elif o.order_status == 'SHIPPED' %}#1D4ED8{% elif o.order_status == 'DISPATCHED' %}#B45309{% elif o.order_status == 'CANCELLED' %}#DC2626{% else %}#B45309{% endif %};">
+                            {{ o.get_order_status_display }}
+                        </span>
+                    </div>
+
+                    <div style="font-size: 14px; color: #2D2D2D; margin-bottom: 4px;">
+                        Customer: <strong>{{ o.user.username }}</strong> (📧 {{ o.user.email|default:"No email" }})
+                    </div>
+                    <div style="font-size: 13px; color: #6B7280;">
+                        Placed on {{ o.created_at|date:"d M Y, h:i A" }} • Total: <strong style="color: #D97706;">₹{{ o.total_amount }}</strong> (Payment: {{ o.payment_status }})
+                    </div>
+                </div>
+
+                <!-- Action & Status Update Form -->
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <form action="{% url 'update_order_status' o.id %}" method="POST" style="display: flex; align-items: center; gap: 8px;">
+                        {% csrf_token %}
+                        <select name="order_status" class="form-control" style="padding: 8px 12px; font-size: 13px; border-radius: 10px; min-width: 140px;">
+                            {% for code, label in ORDER_STATUS_CHOICES %}
+                                <option value="{{ code }}" {% if o.order_status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn-secondary btn-sm" title="Update status and send real-time email notification" style="padding: 8px 14px; border-radius: 10px; white-space: nowrap;">
+                            Update & Notify
+                        </button>
+                    </form>
+
+                    <a href="{% url 'order_tracking_page' o.id %}" class="btn-primary" style="padding: 8px 16px; font-size: 13px; border-radius: 10px; text-decoration: none; display: flex; align-items: center; gap: 6px;">
+                        <i data-lucide="navigation" style="width: 14px; height: 14px;"></i> Live Tracker &rarr;
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div style="text-align: center; padding: 60px 20px; background: #FFFFFF; border-radius: 18px;">
+                <i data-lucide="package-x" style="width: 48px; height: 48px; color: #6B7280; margin-bottom: 12px;"></i>
+                <h3>No Orders Found</h3>
+                <p style="color: #6B7280;">No customer orders match your selected status filter.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

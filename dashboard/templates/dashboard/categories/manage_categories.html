@@ -1,0 +1,41 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block page_title %}Category Management{% endblock %}
+
+{% block content %}
+<div class="admin-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3>All Book Categories ({{ categories|length }})</h3>
+        <a href="{% url 'add_category' %}" class="btn-primary btn-sm">
+            <i data-lucide="plus"></i> Add New Category
+        </a>
+    </div>
+
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Category Name</th>
+                <th>Slug</th>
+                <th>Description</th>
+                <th>Book Count</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cat in categories %}
+                <tr>
+                    <td><strong>{{ cat.name }}</strong></td>
+                    <td><code>{{ cat.slug }}</code></td>
+                    <td>{{ cat.description|truncatewords:10 }}</td>
+                    <td><span class="badge-status badge-active">{{ cat.book_count }} Books</span></td>
+                    <td style="white-space: nowrap;">
+                        <a href="{% url 'edit_category' cat.id %}" class="btn-secondary btn-sm">Edit</a>
+                        <a href="{% url 'delete_category' cat.id %}" class="btn-secondary btn-sm" style="color: var(--error-color); border-color: var(--error-color);">Delete</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">No categories found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

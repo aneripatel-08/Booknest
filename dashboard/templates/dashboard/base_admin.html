@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BookNest Admin Panel{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'dashboard/css/admin_style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <div class="admin-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar">
+            <a href="{% url 'admin_home' %}" class="admin-brand">
+                <i data-lucide="book-marked"></i>
+                Book<span>Nest</span> Admin
+            </a>
+
+            <ul class="admin-nav">
+                <li class="admin-nav-item">
+                    <a href="{% url 'admin_home' %}" class="admin-nav-link {% if request.resolver_match.url_name == 'admin_home' %}active{% endif %}">
+                        <i data-lucide="layout-dashboard"></i> Overview
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="{% url 'manage_users' %}" class="admin-nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}">
+                        <i data-lucide="users"></i> User Management
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="{% url 'manage_categories' %}" class="admin-nav-link {% if 'categor' in request.resolver_match.url_name %}active{% endif %}">
+                        <i data-lucide="folder-kanban"></i> Categories
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="{% url 'manage_books' %}" class="admin-nav-link {% if 'book' in request.resolver_match.url_name %}active{% endif %}">
+                        <i data-lucide="book-open"></i> Book Inventory
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="{% url 'manage_orders' %}" class="admin-nav-link {% if 'order' in request.resolver_match.url_name %}active{% endif %}">
+                        <i data-lucide="shopping-bag"></i> All Orders
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="{% url 'rent_tracking' %}" class="admin-nav-link {% if 'rent' in request.resolver_match.url_name %}active{% endif %}">
+                        <i data-lucide="calendar"></i> Rent Tracking
+                    </a>
+                </li>
+
+                <li class="admin-nav-item" style="margin-top: 40px;">
+                    <a href="{% url 'home' %}" class="admin-nav-link">
+                        <i data-lucide="globe"></i> Back to Main Site
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Workspace -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <div>
+                    <h1>{% block page_title %}Dashboard Workspace{% endblock %}</h1>
+                    <p style="color: #6B7280; font-size: 14px; margin-top: 4px;">BookNest Store Operations & Control Panel</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <span style="font-weight: 600;">Admin: {{ user.username }}</span>
+                    <a href="{% url 'logout' %}" class="btn-secondary btn-sm">Logout</a>
+                </div>
+            </header>
+
+            {% if messages %}
+                <div class="alert-messages">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{% static 'dashboard/js/admin_actions.js' %}"></script>
+    <script>
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

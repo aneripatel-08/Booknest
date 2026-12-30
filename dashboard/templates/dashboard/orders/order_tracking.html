@@ -1,0 +1,180 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block page_title %}Order Status & Shipment Tracker{% endblock %}
+
+{% block content %}
+
+<!-- Top Header Navigation -->
+<div style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+    <a href="{% url 'manage_orders' %}" class="btn-secondary btn-sm" style="display: flex; align-items: center; gap: 6px; padding: 8px 16px;">
+        <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i> Back to All Orders
+    </a>
+    <div style="font-size: 14px; color: #6B7280;">
+        Order ID: <strong>#{{ order.order_number }}</strong> • Placed {{ order.created_at|date:"d M Y, h:i A" }}
+    </div>
+</div>
+
+<!-- Visual Stepper Progress Bar -->
+<div class="admin-card" style="background: #FFFFFF; border-radius: 20px; padding: 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); margin-bottom: 28px;">
+    <h3 style="margin-top: 0; margin-bottom: 28px; font-size: 20px; color: #6B4F3A;">Order Status Timeline</h3>
+
+    {% if order.order_status == 'CANCELLED' %}
+        <div style="background: #FEE2E2; border: 1.5px solid #EF4444; border-radius: 14px; padding: 20px; color: #991B1B; display: flex; align-items: center; gap: 12px;">
+            <i data-lucide="x-circle" style="width: 28px; height: 28px; color: #DC2626;"></i>
+            <div>
+                <strong>Order Cancelled</strong>
+                <div style="font-size: 13px;">This order has been cancelled and is no longer active for shipment.</div>
+            </div>
+        </div>
+    {% else %}
+        <div style="display: flex; justify-content: space-between; position: relative; margin-bottom: 10px;">
+            
+            <!-- Step 1: Pending -->
+            <div style="text-align: center; flex: 1; position: relative; z-index: 2;">
+                <div style="width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: all 0.3s ease;
+                    background: {% if current_step_index >= 0 %}#D97706{% else %}#E5E7EB{% endif %}; color: #FFFFFF;">
+                    <i data-lucide="clock" style="width: 22px; height: 22px;"></i>
+                </div>
+                <div style="font-weight: 600; font-size: 14px; color: {% if current_step_index >= 0 %}#D97706{% else %}#6B7280{% endif %};">Order Placed</div>
+                <div style="font-size: 12px; color: #6B7280;">Pending</div>
+            </div>
+
+            <!-- Step 2: Dispatched -->
+            <div style="text-align: center; flex: 1; position: relative; z-index: 2;">
+                <div style="width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: all 0.3s ease;
+                    background: {% if current_step_index >= 1 %}#F59E0B{% else %}#E5E7EB{% endif %}; color: #FFFFFF;">
+                    <i data-lucide="package" style="width: 22px; height: 22px;"></i>
+                </div>
+                <div style="font-weight: 600; font-size: 14px; color: {% if current_step_index >= 1 %}#F59E0B{% else %}#6B7280{% endif %};">Dispatched</div>
+                <div style="font-size: 12px; color: #6B7280;">Packed</div>
+            </div>
+
+            <!-- Step 3: Shipped -->
+            <div style="text-align: center; flex: 1; position: relative; z-index: 2;">
+                <div style="width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: all 0.3s ease;
+                    background: {% if current_step_index >= 2 %}#3B82F6{% else %}#E5E7EB{% endif %}; color: #FFFFFF;">
+                    <i data-lucide="truck" style="width: 22px; height: 22px;"></i>
+                </div>
+                <div style="font-weight: 600; font-size: 14px; color: {% if current_step_index >= 2 %}#3B82F6{% else %}#6B7280{% endif %};">Shipped</div>
+                <div style="font-size: 12px; color: #6B7280;">In-Transit</div>
+            </div>
+
+            <!-- Step 4: Delivered -->
+            <div style="text-align: center; flex: 1; position: relative; z-index: 2;">
+                <div style="width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: all 0.3s ease;
+                    background: {% if current_step_index >= 3 %}#22C55E{% else %}#E5E7EB{% endif %}; color: #FFFFFF;">
+                    <i data-lucide="package-check" style="width: 22px; height: 22px;"></i>
+                </div>
+                <div style="font-weight: 600; font-size: 14px; color: {% if current_step_index >= 3 %}#22C55E{% else %}#6B7280{% endif %};">Delivered</div>
+                <div style="font-size: 12px; color: #6B7280;">Completed</div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Details & Control Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+    
+    <!-- Customer & Shipping Information Card -->
+    <div class="admin-card" style="background: #FFFFFF; border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.04);">
+        <h4 style="margin-top: 0; margin-bottom: 16px; font-size: 18px; color: #6B4F3A; border-bottom: 1px solid #E5E7EB; padding-bottom: 10px;">
+            👤 Customer & Shipping Info
+        </h4>
+        
+        <div style="margin-bottom: 14px;">
+            <div style="font-size: 12px; color: #6B7280; font-weight: 600; text-transform: uppercase;">Customer Username</div>
+            <div style="font-size: 16px; font-weight: 700; color: #2D2D2D;">{{ order.user.username }}</div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+            <div style="font-size: 12px; color: #6B7280; font-weight: 600; text-transform: uppercase;">Registered Email Address</div>
+            <div style="font-size: 15px; font-weight: 600; color: #D97706;">📧 {{ order.user.email|default:"No email registered" }}</div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+            <div style="font-size: 12px; color: #6B7280; font-weight: 600; text-transform: uppercase;">Payment Status</div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                <span class="badge-status badge-active" style="padding: 4px 12px; font-size: 13px;">{{ order.payment_status }}</span>
+                <span style="font-size: 18px; font-weight: 700; color: #6B4F3A;">₹{{ order.total_amount }}</span>
+            </div>
+        </div>
+
+        <div>
+            <div style="font-size: 12px; color: #6B7280; font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Delivery Address</div>
+            <div style="background: #FAF7F2; border: 1px solid #E5E7EB; border-radius: 12px; padding: 14px; font-size: 14px; color: #2D2D2D; line-height: 1.5;">
+                📍 {{ order.shipping_address }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Status Control & Notification Trigger Card -->
+    <div class="admin-card" style="background: #FFFFFF; border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+            <h4 style="margin-top: 0; margin-bottom: 16px; font-size: 18px; color: #6B4F3A; border-bottom: 1px solid #E5E7EB; padding-bottom: 10px;">
+                ⚡ Order Control & Notification
+            </h4>
+
+            <p style="font-size: 14px; color: #6B7280; margin-bottom: 20px;">
+                Selecting a new status and clicking <strong>Update Status</strong> will immediately dispatch an official notification email to <strong>{{ order.user.email }}</strong>.
+            </p>
+
+            <form action="{% url 'update_order_status' order.id %}" method="POST">
+                {% csrf_token %}
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="font-size: 13px; font-weight: 600; color: #2D2D2D; display: block; margin-bottom: 8px;">Select New Status:</label>
+                    <select name="order_status" class="form-control" style="padding: 12px; font-size: 15px;" required>
+                        {% for code, label in ORDER_STATUS_CHOICES %}
+                            <option value="{{ code }}" {% if order.order_status == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 14px; font-size: 15px; border-radius: 12px; display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="send"></i> Update Status & Send Email Notification
+                </button>
+            </form>
+        </div>
+
+        <div style="background: #FFFDF9; border: 1px solid #F59E0B; border-radius: 12px; padding: 14px; margin-top: 24px; font-size: 13px; color: #B45309; display: flex; align-items: center; gap: 8px;">
+            <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+            <span>Real-time email notification activates on submit.</span>
+        </div>
+    </div>
+</div>
+
+<!-- Ordered Items List -->
+<div class="admin-card" style="background: #FFFFFF; border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); margin-top: 24px;">
+    <h4 style="margin-top: 0; margin-bottom: 16px; font-size: 18px; color: #6B4F3A;">Order Items Breakdown</h4>
+    
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Type</th>
+                <th>Quantity / Duration</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+                <tr>
+                    <td><strong>{{ item.book.title|default:"Book Item" }}</strong></td>
+                    <td>
+                        <span class="badge-status {% if item.item_type == 'BUY' %}badge-active{% else %}badge-overdue{% endif %}">
+                            {{ item.get_item_type_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if item.item_type == 'RENT' %}
+                            {{ item.rent_duration_months }} Month(s)
+                        {% else %}
+                            Qty: {{ item.quantity }}
+                        {% endif %}
+                    </td>
+                    <td><strong>₹{{ item.price }}</strong></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

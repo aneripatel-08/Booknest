@@ -1,0 +1,44 @@
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h3>Book<span>Nest</span></h3>
+                <p>India's premier community for sustainable reading, book buying, renting, and swapping. Every book deserves a second story.</p>
+            </div>
+            <div>
+                <h4 class="footer-heading">Explore</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'book_list' %}">All Books</a></li>
+                    <li><a href="{% url 'category_list' %}">{{ global_category_count }} Categories</a></li>
+                    <li><a href="{% url 'book_list' %}?mode=rent">Rent Books</a></li>
+                    <li><a href="{% url 'book_list' %}?mode=buy">Buy Books</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="footer-heading">Account</h4>
+                <ul class="footer-links">
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'profile' %}">My Profile</a></li>
+                        <li><a href="{% url 'order_list' %}">My Orders & Rentals</a></li>
+                        <li><a href="{% url 'cart_detail' %}">View Cart</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Sign In</a></li>
+                        <li><a href="{% url 'register' %}">Register Account</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div>
+                <h4 class="footer-heading">Support</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Rental Policy</a></li>
+                    <li><a href="#">Return & Refund</a></li>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 BookNest. All Rights Reserved. Designed with warm cozy vibes for book lovers.</p>
+        </div>
+    </div>
+</footer>

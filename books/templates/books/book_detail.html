@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }} - BookNest{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 60px 20px;">
+    
+    <div style="background: #FFFFFF; border-radius: 24px; padding: 40px; box-shadow: var(--shadow-card); margin-bottom: 60px;">
+        <div style="display: grid; grid-template-columns: 320px 1fr; gap: 40px; align-items: start;">
+            
+            <!-- Book Cover -->
+            <div style="position: relative;">
+                <img src="{{ book.image_display }}" alt="{{ book.title }}" style="width: 100%; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
+                <span class="book-badge {{ book.status_badge_class }}" style="top: 15px; right: 15px; font-size: 14px; padding: 6px 14px;">
+                    {{ book.status_tag }}
+                </span>
+            </div>
+
+            <!-- Book Details & Buy/Rent Selector -->
+            <div>
+                <span style="background: rgba(217, 119, 6, 0.1); color: var(--primary-color); font-weight: 600; font-size: 13px; padding: 4px 12px; border-radius: 20px;">
+                    {{ book.category.name }}
+                </span>
+                
+                <h1 style="font-size: 36px; margin: 12px 0 6px 0;">{{ book.title }}</h1>
+                <p style="font-size: 18px; color: var(--text-secondary); margin-bottom: 16px;">by <strong>{{ book.author }}</strong></p>
+
+                <p style="font-size: 15px; line-height: 1.7; color: var(--text-primary); margin-bottom: 24px;">
+                    {{ book.description }}
+                </p>
+
+                <div style="display: flex; gap: 30px; margin-bottom: 30px; background: var(--bg-main); padding: 18px 24px; border-radius: 14px;">
+                    <div>
+                        <div style="font-size: 13px; color: var(--text-secondary);">Buy Price</div>
+                        <div style="font-size: 26px; font-weight: 700; color: var(--secondary-color);">₹{{ book.price }}</div>
+                    </div>
+                    <div style="border-left: 1px solid var(--border-color); padding-left: 30px;">
+                        <div style="font-size: 13px; color: var(--text-secondary);">Rent Price / Month</div>
+                        <div style="font-size: 26px; font-weight: 700; color: var(--primary-color);">₹{{ book.rent_price_per_month }}<span style="font-size: 14px; font-weight: 400;">/mo</span></div>
+                    </div>
+                    <div style="border-left: 1px solid var(--border-color); padding-left: 30px;">
+                        <div style="font-size: 13px; color: var(--text-secondary);">Stock Quantity</div>
+                        <div style="font-size: 20px; font-weight: 600;">
+                            {% if book.stock_quantity > 0 %}
+                                <span style="color: var(--success-color);">{{ book.stock_quantity }} Available</span>
+                            {% else %}
+                                <span style="color: var(--error-color);">0 Out of Stock</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Purchase / Rent Tabs & Form -->
+                {% if book.stock_quantity > 0 %}
+                    <form action="{% url 'add_to_cart' book.pk %}" method="POST" id="addToCartForm">
+                        {% csrf_token %}
+                        
+                        <div style="display: flex; gap: 16px; margin-bottom: 20px;">
+                            <label style="flex: 1; border: 2px solid var(--border-color); border-radius: 12px; padding: 16px; cursor: pointer; text-align: center;" id="buyTab">
+                                <input type="radio" name="item_type" value="BUY" checked onchange="toggleMode('BUY')" style="display: none;">
+                                <div style="font-weight: 700; font-size: 16px; color: var(--secondary-color);">Buy Book</div>
+                                <div style="font-size: 13px; color: var(--text-secondary);">One-time purchase (₹{{ book.price }})</div>
+                            </label>
+
+                            <label style="flex: 1; border: 2px solid var(--border-color); border-radius: 12px; padding: 16px; cursor: pointer; text-align: center; {% if book.is_rented_out or not book.is_available_for_rent %}opacity: 0.5; cursor: not-allowed;{% endif %}" id="rentTab">
+                                <input type="radio" name="item_type" value="RENT" {% if book.is_rented_out or not book.is_available_for_rent %}disabled{% endif %} onchange="toggleMode('RENT')" style="display: none;">
+                                <div style="font-weight: 700; font-size: 16px; color: var(--primary-color);">Rent Book</div>
+                                <div style="font-size: 13px; color: var(--text-secondary);">
+                                    {% if book.is_rented_out or not book.is_available_for_rent %}
+                                        Not Available for Rent
+                                    {% else %}
+                                        Min 1 month duration
+                                    {% endif %}
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Rent Duration Selector (Visible when Rent is chosen) -->
+                        <div id="rentDurationBox" style="display: none; background: #FFFDF9; border: 1px solid var(--border-color); padding: 20px; border-radius: 14px; margin-bottom: 24px;">
+                            <label class="form-label">Select Rental Duration (Months)</label>
+                            <select name="rent_duration" id="rentDurationSelect" class="form-control" onchange="calculateRentTotal({{ book.rent_price_per_month }})">
+                                <option value="1">1 Month (30 Days)</option>
+                                <option value="2">2 Months (60 Days)</option>
+                                <option value="3">3 Months (90 Days)</option>
+                                <option value="6">6 Months (180 Days)</option>
+                                <option value="12">12 Months (1 Year)</option>
+                            </select>
+                            <div style="margin-top: 12px; font-size: 15px;">
+                                Total Rental Cost: <strong id="rentTotalDisplay" style="color: var(--primary-color); font-size: 18px;">₹{{ book.rent_price_per_month }}</strong>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="padding: 16px 36px; font-size: 16px; width: 100%; justify-content: center;">
+                            <i data-lucide="shopping-bag"></i> Add to Cart
+                        </button>
+                    </form>
+                {% else %}
+                    <div style="background: rgba(239, 68, 68, 0.1); color: var(--error-color); padding: 16px; border-radius: 12px; font-weight: 600; text-align: center;">
+                        Currently Out of Stock. Please check back later or browse other books.
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Books -->
+    {% if related_books %}
+        <div class="section-title-row">
+            <h3>More in {{ book.category.name }}</h3>
+        </div>
+        <div class="book-grid">
+            {% for rbook in related_books %}
+                <div class="book-card">
+                    <div class="book-card-image-wrap">
+                        <img src="{{ rbook.image_display }}" alt="{{ rbook.title }}">
+                        <span class="book-badge {{ rbook.status_badge_class }}">{{ rbook.status_tag }}</span>
+                    </div>
+                    <h4 class="book-card-title">{{ rbook.title }}</h4>
+                    <p class="book-card-author">by {{ rbook.author }}</p>
+                    <div class="book-card-footer">
+                        <span class="book-price">₹{{ rbook.price }}</span>
+                        <a href="{% url 'book_detail' rbook.pk %}" class="btn-primary" style="padding: 6px 12px; font-size: 12px;">View</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+</div>
+
+<script>
+    function toggleMode(mode) {
+        const buyTab = document.getElementById('buyTab');
+        const rentTab = document.getElementById('rentTab');
+        const rentBox = document.getElementById('rentDurationBox');
+
+        if (mode === 'RENT') {
+            rentTab.style.borderColor = 'var(--primary-color)';
+            buyTab.style.borderColor = 'var(--border-color)';
+            rentBox.style.display = 'block';
+        } else {
+            buyTab.style.borderColor = 'var(--primary-color)';
+            rentTab.style.borderColor = 'var(--border-color)';
+            rentBox.style.display = 'none';
+        }
+    }
+
+    function calculateRentTotal(monthlyPrice) {
+        const months = parseInt(document.getElementById('rentDurationSelect').value) || 1;
+        const total = (monthlyPrice * months).toFixed(2);
+        document.getElementById('rentTotalDisplay').innerText = '₹' + total;
+    }
+
+    // Initialize state
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('buyTab').style.borderColor = 'var(--primary-color)';
+    });
+</script>
+{% endblock %}

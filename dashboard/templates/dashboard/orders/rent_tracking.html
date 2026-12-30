@@ -1,0 +1,168 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block page_title %}Active Rental Books & Due Date Manager{% endblock %}
+
+{% block content %}
+
+<!-- Active Rental Metrics Bar -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px;">
+    <a href="{% url 'rent_tracking' %}?status=ACTIVE_ALL" style="text-decoration: none;">
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; border-left: 5px solid #D97706; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <div style="font-size: 13px; color: #6B7280; font-weight: 500;">Active Out on Rent</div>
+                <div style="font-size: 24px; font-weight: 700; color: #D97706; margin-top: 2px;">{{ total_active_rentals }}</div>
+            </div>
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(217, 119, 6, 0.1); color: #D97706; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="book-open" style="width: 20px; height: 20px;"></i>
+            </div>
+        </div>
+    </a>
+    
+    <a href="{% url 'rent_tracking' %}?status=ACTIVE" style="text-decoration: none;">
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; border-left: 5px solid #3B82F6; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <div style="font-size: 13px; color: #6B7280; font-weight: 500;">On-Schedule Active</div>
+                <div style="font-size: 24px; font-weight: 700; color: #3B82F6; margin-top: 2px;">{{ active_count }}</div>
+            </div>
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(59, 130, 246, 0.1); color: #3B82F6; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="clock" style="width: 20px; height: 20px;"></i>
+            </div>
+        </div>
+    </a>
+
+    <a href="{% url 'rent_tracking' %}?status=OVERDUE" style="text-decoration: none;">
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; border-left: 5px solid #EF4444; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <div style="font-size: 13px; color: #6B7280; font-weight: 500;">Overdue Rentals</div>
+                <div style="font-size: 24px; font-weight: 700; color: #EF4444; margin-top: 2px;">{{ overdue_count }}</div>
+            </div>
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #EF4444; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="alert-triangle" style="width: 20px; height: 20px;"></i>
+            </div>
+        </div>
+    </a>
+
+    <a href="{% url 'rent_tracking' %}?status=RETURNED" style="text-decoration: none;">
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; border-left: 5px solid #22C55E; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <div style="font-size: 13px; color: #6B7280; font-weight: 500;">Returned History</div>
+                <div style="font-size: 24px; font-weight: 700; color: #22C55E; margin-top: 2px;">{{ returned_count }}</div>
+            </div>
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(34, 197, 94, 0.1); color: #22C55E; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i>
+            </div>
+        </div>
+    </a>
+</div>
+
+<!-- Filter Tabs -->
+<div style="display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;">
+    <a href="{% url 'rent_tracking' %}?status=ACTIVE_ALL" class="btn-secondary btn-sm" style="{% if status_filter == 'ACTIVE_ALL' %}background: var(--admin-primary); color: #FFF; border-color: var(--admin-primary);{% endif %}">
+        Active Rentals ({{ total_active_rentals }})
+    </a>
+    <a href="{% url 'rent_tracking' %}?status=ACTIVE" class="btn-secondary btn-sm" style="{% if status_filter == 'ACTIVE' %}background: var(--admin-primary); color: #FFF; border-color: var(--admin-primary);{% endif %}">
+        On-Schedule ({{ active_count }})
+    </a>
+    <a href="{% url 'rent_tracking' %}?status=OVERDUE" class="btn-secondary btn-sm" style="{% if status_filter == 'OVERDUE' %}background: var(--admin-primary); color: #FFF; border-color: var(--admin-primary);{% endif %}">
+        Overdue ({{ overdue_count }})
+    </a>
+    <a href="{% url 'rent_tracking' %}?status=RETURNED" class="btn-secondary btn-sm" style="{% if status_filter == 'RETURNED' %}background: var(--admin-primary); color: #FFF; border-color: var(--admin-primary);{% endif %}">
+        Returned Books ({{ returned_count }})
+    </a>
+</div>
+
+<!-- Rentals Control Table -->
+<div class="admin-card" style="background: #FFFFFF; border-radius: 20px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.04);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3>
+            {% if status_filter == 'RETURNED' %}
+                Returned Books History
+            {% else %}
+                Active Rental Books & Due Date Notifications
+            {% endif %}
+        </h3>
+    </div>
+
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Rented Book Title</th>
+                <th>Renter Details</th>
+                <th>Start Date</th>
+                <th>Rental Due Date</th>
+                <th>Status</th>
+                <th>Notification & Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rentals %}
+                <tr>
+                    <td>
+                        <strong style="color: #6B4F3A; font-size: 15px;">{{ r.book.title }}</strong>
+                        <div style="font-size: 12px; color: #6B7280;">Category: {{ r.book.category.name }}</div>
+                        <div style="font-size: 12px; color: #D97706; font-weight: 600; margin-top: 2px;">Price: ₹{{ r.book.price }}</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600;">{{ r.user.username }}</div>
+                        <div style="font-size: 13px; color: #D97706;">📧 {{ r.user.email|default:"No Email" }}</div>
+                        <div style="font-size: 12px; color: #6B7280;">📞 {{ r.user.phone_number|default:"-" }}</div>
+                    </td>
+                    <td>{{ r.start_date|date:"d M Y" }}</td>
+                    <td>
+                        <strong style="font-size: 15px; color: {% if r.status == 'OVERDUE' %}#DC2626{% else %}#2D2D2D{% endif %};">
+                            📅 {{ r.end_date|date:"d F Y" }}
+                        </strong>
+                        <div style="font-size: 12px; color: #6B7280;">
+                            {% if r.status == 'RETURNED' %}
+                                Returned on {{ r.return_date|date:"d M Y" }}
+                            {% elif r.status == 'OVERDUE' %}
+                                <span style="color: #DC2626; font-weight: 600;">Overdue by {{ r.days_remaining|stringformat:"d"|slice:"1:" }} days</span>
+                            {% else %}
+                                <span>{{ r.days_remaining }} days remaining</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if r.status == 'OVERDUE' %}
+                            <span class="badge-status badge-overdue">OVERDUE</span>
+                        {% elif r.status == 'ACTIVE' %}
+                            <span class="badge-status badge-active" style="background: rgba(59, 130, 246, 0.1); color: #1D4ED8;">ACTIVE</span>
+                        {% else %}
+                            <span class="badge-status badge-active" style="background: rgba(34, 197, 94, 0.15); color: #166534;">RETURNED</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                            {% if r.status != 'RETURNED' %}
+                                <!-- Send Real-Time Email Reminder Form -->
+                                <form action="{% url 'send_rent_reminder' r.id %}" method="POST" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-secondary btn-sm" style="color: #B45309; border-color: #F59E0B; display: inline-flex; align-items: center; gap: 4px;" title="Send Due Date Reminder Email to {{ r.user.email }}">
+                                        <i data-lucide="mail" style="width: 14px; height: 14px;"></i> Send Reminder Email
+                                    </button>
+                                </form>
+
+                                <!-- Mark Returned Form -->
+                                <form action="{% url 'process_admin_return' r.id %}" method="POST" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 4px;" onclick="return confirm('Mark rental for {{ r.book.title }} as RETURNED?')">
+                                        <i data-lucide="check" style="width: 14px; height: 14px;"></i> Mark Returned
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span style="font-size: 13px; color: #22C55E; font-weight: 600;">Completed</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px 20px; color: #6B7280;">
+                        No rental records found matching this filter.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

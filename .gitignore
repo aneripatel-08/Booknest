@@ -1,4 +1,4 @@
-# Virtual Environment
+﻿# Virtual Environment
 venv/
 env/
 .venv/
@@ -6,17 +6,21 @@ env/
 # Python Cache
 __pycache__/
 *.pyc
+*.pyo
 
-# Django Database
+# Django Database & Media
 db.sqlite3
 db.sqlite3-journal
+media/
+staticfiles/
 
-# Environment Variables
+# Environment Variables (NEVER commit real secrets)
 .env
+.env.local
 
-# IDE Files
+# IDE & System Files
 .idea/
-
-# System Files
+.vscode/
 .DS_Store
 Thumbs.db
+*.log

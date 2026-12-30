@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Pay via Razorpay - BookNest{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 60px 20px; max-width: 680px;">
+    <div style="background: #FFFFFF; border-radius: 24px; padding: 40px; box-shadow: var(--shadow-card); border: 2px solid var(--border-color);">
+        
+        <!-- Header -->
+        <div style="text-align: center; margin-bottom: 32px; border-bottom: 1px solid var(--border-color); padding-bottom: 24px;">
+            <div style="width: 70px; height: 70px; background: rgba(217, 119, 6, 0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: var(--primary-color);">
+                <i data-lucide="shield-check" style="width: 38px; height: 38px;"></i>
+            </div>
+            <h2 style="font-size: 26px; margin-bottom: 6px;">Secure Razorpay Checkout</h2>
+            <p style="color: var(--text-secondary); font-size: 14px;">Complete your purchase for Order <strong>#{{ order.order_number }}</strong></p>
+        </div>
+
+        <!-- Summary Box -->
+        <div style="background: #FAF7F2; border-radius: 16px; padding: 24px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px;">
+                <span>Customer Name:</span>
+                <strong>{{ order.user.username }}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px;">
+                <span>Delivery Address:</span>
+                <span style="max-width: 300px; text-align: right; color: var(--text-secondary);">{{ order.shipping_address }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px;">
+                <span>Items Count:</span>
+                <strong>{{ order.items.count }} item(s)</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 22px; font-weight: 700; border-top: 1.5px dashed #E5E7EB; padding-top: 14px; margin-top: 14px; color: var(--primary-color);">
+                <span>Total Amount:</span>
+                <span>₹{{ order.total_amount }}</span>
+            </div>
+        </div>
+
+        {% if is_test_mode %}
+        <!-- Razorpay Test Mode Guide Box -->
+        <div style="background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 16px; padding: 20px; margin-bottom: 24px; font-size: 13px; color: #92400E;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px;">
+                    <i data-lucide="info" style="width: 18px; height: 18px; color: #D97706;"></i>
+                    Razorpay Test Mode Credentials:
+                </div>
+                <span style="background: #FEF3C7; padding: 2px 10px; border-radius: 12px; font-weight: 700; font-size: 11px;">TEST MODE ACTIVE</span>
+            </div>
+            <div style="line-height: 1.7;">
+                <div>• <strong>Domestic RuPay Card:</strong> <code style="background: #FFFFFF; padding: 2px 6px; border-radius: 4px; font-weight: 700; border: 1px solid #FCD34D;" id="testCard">6527658900001005</code> (Exp: <strong>12/30</strong>, CVV: <strong>123</strong>) 
+                    <button type="button" onclick="navigator.clipboard.writeText('6527658900001005'); this.innerText='Copied!';" style="background: #D97706; color: white; border: none; padding: 2px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; margin-left: 6px;">Copy</button>
+                </div>
+                <div>• <strong>Netbanking:</strong> Select any bank (SBI, HDFC, etc.) &rarr; Click <strong>Success</strong> in the mock bank window.</div>
+                <div>• <strong>UPI:</strong> Enter Virtual VPA: <code style="background: #FFFFFF; padding: 2px 6px; border-radius: 4px; font-weight: 700; border: 1px solid #FCD34D;">success@razorpay</code></div>
+                <div style="margin-top: 10px; padding: 10px; background: rgba(245, 158, 11, 0.15); border-radius: 8px; border: 1px solid #FCD34D; color: #92400E;">
+                    🔒 <strong>Why you don't receive an SMS in Test Mode:</strong><br>
+                    Test Mode is a dummy sandbox, so real telecom SMS is disabled. When the bank asks for an <strong>OTP</strong>, type <code style="background: #FFFFFF; padding: 2px 8px; border-radius: 4px; font-weight: 800; border: 1px solid #FCD34D;">123456</code> and click <strong>Submit</strong> (or click the green <strong>Success</strong> button)!
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Razorpay Options & Actions -->
+        <div style="text-align: center;">
+            <button id="rzp-button" class="btn-primary" style="width: 100%; justify-content: center; padding: 18px; font-size: 17px; gap: 10px; border-radius: 14px; box-shadow: 0 10px 20px rgba(217, 119, 6, 0.25);">
+                <i data-lucide="credit-card"></i>
+                Pay ₹{{ order.total_amount }} via Razorpay (UPI / Card / NetBanking)
+            </button>
+
+            {% if is_test_mode %}
+            <div style="margin-top: 14px;">
+                <button type="button" id="instant-test-btn" class="btn-secondary" style="width: 100%; justify-content: center; padding: 12px; font-size: 14px; gap: 8px; border-radius: 12px; background: #F3F4F6; border: 1.5px dashed #D1D5DB; color: #374151; font-weight: 600;">
+                    <i data-lucide="check-circle" style="color: #059669; width: 18px; height: 18px;"></i>
+                    ⚡ Instant Test Payment (1-Click Test Verification)
+                </button>
+            </div>
+            {% endif %}
+
+            <!-- Hidden Razorpay Verification Form -->
+            <form id="payment-verify-form" action="{% url 'verify_payment' %}" method="POST" style="display: none;">
+                {% csrf_token %}
+                <input type="hidden" name="order_id" value="{{ order.id }}">
+                <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+                <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+                <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+            </form>
+
+            <div style="margin-top: 20px; font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; gap: 6px;">
+                <i data-lucide="lock" style="width: 14px; height: 14px;"></i>
+                256-bit Encrypted SSL Gateway by Razorpay
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    var options = {
+        "key": "{{ razorpay_key_id }}",
+        "amount": {{ amount_in_paise }},
+        "currency": "INR",
+        "name": "BookNest",
+        "description": "Payment for Order #{{ order.order_number }}",
+        "image": "https://cdn-icons-png.flaticon.com/512/3389/3389081.png",
+        {% if razorpay_order_id and "order_demo_" not in razorpay_order_id %}
+        "order_id": "{{ razorpay_order_id }}",
+        {% endif %}
+        "handler": function (response){
+            document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+            document.getElementById('razorpay_order_id').value = response.razorpay_order_id || "{{ razorpay_order_id }}";
+            document.getElementById('razorpay_signature').value = response.razorpay_signature || 'demo_signature';
+            document.getElementById('payment-verify-form').submit();
+        },
+        "prefill": {
+            "name": "{{ request.user.first_name|default:request.user.username }}",
+            "email": "{{ request.user.email }}",
+            {% if not is_test_mode %}
+            "contact": "{{ request.user.phone_number|default:'' }}"
+            {% else %}
+            "contact": "9876543210"
+            {% endif %}
+        },
+        "theme": {
+            "color": "#D97706"
+        },
+        "modal": {
+            "ondismiss": function() {
+                console.log('Razorpay payment modal closed by user');
+            }
+        }
+    };
+
+    document.getElementById('rzp-button').onclick = function(e){
+        e.preventDefault();
+        if (typeof Razorpay !== 'undefined' && "{{ razorpay_key_id }}" !== "rzp_test_booknest_demo_key" && "{{ razorpay_key_id }}" !== "") {
+            var rzp1 = new Razorpay(options);
+            rzp1.on('payment.failed', function (response){
+                alert('Payment Failed: ' + (response.error.description || 'Transaction could not be completed'));
+            });
+            rzp1.open();
+        } else {
+            // Demo mode fallback when test key is default
+            document.getElementById('razorpay_payment_id').value = 'pay_demo_' + Math.random().toString(36).substring(7);
+            document.getElementById('razorpay_order_id').value = "{{ razorpay_order_id }}";
+            document.getElementById('razorpay_signature').value = 'demo_verified_sig';
+            document.getElementById('payment-verify-form').submit();
+        }
+    };
+
+    var instantBtn = document.getElementById('instant-test-btn');
+    if (instantBtn) {
+        instantBtn.onclick = function(e){
+            e.preventDefault();
+            document.getElementById('razorpay_payment_id').value = 'pay_test_' + Math.random().toString(36).substring(2, 10);
+            document.getElementById('razorpay_order_id').value = "{{ razorpay_order_id }}";
+            document.getElementById('razorpay_signature').value = 'test_mode_instant_success';
+            document.getElementById('payment-verify-form').submit();
+        };
+    }
+</script>
+{% endblock %}

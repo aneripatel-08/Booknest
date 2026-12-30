@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Checkout - BookNest{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 60px 20px; max-width: 720px;">
+    <div style="background: #FFFFFF; border-radius: 18px; padding: 40px; box-shadow: var(--shadow-card);">
+        <h2 style="margin-bottom: 24px;">Checkout & Confirm Order</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <h3 style="font-size: 18px; margin-bottom: 16px;">1. Shipping & Delivery Address</h3>
+            <div class="form-group">
+                <label class="form-label">Full Delivery Address *</label>
+                <textarea name="shipping_address" class="form-control" rows="3" required placeholder="House No, Street, Landmark, City, Pincode">{{ user.address|default:'' }}</textarea>
+            </div>
+
+            <h3 style="font-size: 18px; margin-bottom: 16px; margin-top: 30px;">2. Payment Method</h3>
+            <div style="background: #FFFDF9; border: 1.5px solid var(--primary-color); border-radius: 12px; padding: 18px; display: flex; align-items: center; gap: 14px; margin-bottom: 30px;">
+                <i data-lucide="shield-check" style="color: var(--primary-color); width: 32px; height: 32px;"></i>
+                <div>
+                    <strong>Razorpay Instant Checkout (UPI, Cards, NetBanking, Wallets)</strong>
+                    <div style="font-size: 13px; color: var(--text-secondary);">Secure 256-bit encrypted online payment gateway (INR ₹)</div>
+                </div>
+            </div>
+
+            <div style="background: #FAF7F2; border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; margin-bottom: 30px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span>Subtotal Total:</span>
+                    <strong>₹{{ cart.total_price }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span>Delivery Charge:</span>
+                    <strong style="color: var(--success-color);">FREE</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 12px;">
+                    <span>Total Payable:</span>
+                    <span style="color: var(--primary-color);">₹{{ cart.total_price }}</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 16px; font-size: 16px; gap: 8px;">
+                <i data-lucide="credit-card"></i> Proceed to Pay ₹{{ cart.total_price }} via Razorpay
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% load static %}
+<nav class="navbar">
+    <div class="container navbar-container">
+        <!-- Brand Logo -->
+        <a href="{% url 'home' %}" class="nav-brand">
+            <i data-lucide="book-open" style="color: var(--primary-color);"></i>
+            Book<span>Nest</span>
+        </a>
+
+        <!-- Main Navigation Links -->
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+            <li><a href="{% url 'book_list' %}" class="nav-link {% if request.resolver_match.url_name == 'book_list' %}active{% endif %}">Shop Books</a></li>
+            <li><a href="{% url 'category_list' %}" class="nav-link {% if request.resolver_match.url_name == 'category_list' %}active{% endif %}">Categories</a></li>
+            <li><a href="{% url 'book_list' %}?mode=rent" class="nav-link {% if request.GET.mode == 'rent' %}active{% endif %}">Rent & Read</a></li>
+            {% if user.is_authenticated %}
+                <li><a href="{% url 'order_list' %}" class="nav-link {% if request.resolver_match.url_name == 'order_list' %}active{% endif %}">My Orders</a></li>
+                {% if user.is_staff %}
+                    <li><a href="{% url 'admin_home' %}" class="nav-link" style="color: var(--primary-color); font-weight: 700;">Admin Dashboard</a></li>
+                {% endif %}
+            {% endif %}
+        </ul>
+
+        <!-- Right Action Icons & User Account -->
+        <div class="nav-icons">
+            <a href="{% url 'book_list' %}" class="icon-btn" title="Search Books">
+                <i data-lucide="search"></i>
+            </a>
+
+            <a href="{% url 'cart_detail' %}" class="icon-btn" title="Shopping Cart">
+                <i data-lucide="shopping-bag"></i>
+                {% if cart_item_count > 0 %}
+                    <span class="cart-badge">{{ cart_item_count }}</span>
+                {% endif %}
+            </a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}" class="icon-btn" title="Profile">
+                    <i data-lucide="user"></i>
+                </a>
+                <a href="{% url 'logout' %}" class="icon-btn" title="Logout">
+                    <i data-lucide="log-out"></i>
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn-primary" style="padding: 8px 18px; font-size: 14px;">Sign In</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

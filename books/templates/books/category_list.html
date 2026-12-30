@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Book Categories - BookNest{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 60px 20px;">
+    
+    <div class="section-title-row">
+        <h2>Browse {{ global_category_count }} Book Categories</h2>
+    </div>
+
+    <div class="category-grid">
+        {% for cat in categories %}
+            <a href="{% url 'book_list' %}?category={{ cat.slug }}" class="category-card" style="padding: 32px 20px;">
+                <div class="category-icon" style="width: 64px; height: 64px;">
+                    <i data-lucide="book-open" style="width: 32px; height: 32px;"></i>
+                </div>
+                <h3 class="category-name" style="font-size: 20px; margin-bottom: 6px;">{{ cat.name }}</h3>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">{{ cat.description }}</p>
+                <div class="category-count" style="font-weight: 600; color: var(--primary-color);">{{ cat.book_count }} Books Available</div>
+            </a>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
